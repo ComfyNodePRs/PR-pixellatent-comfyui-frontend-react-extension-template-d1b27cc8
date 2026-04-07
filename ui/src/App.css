@@ -1,0 +1,20 @@
+.success-button {
+  padding: 8px 12px;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.primary-button {
+  padding: 8px 12px;
+  background-color: var(
+    --primary-background,
+    var(--color-accent-blue, #3b82f6)
+  );
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
