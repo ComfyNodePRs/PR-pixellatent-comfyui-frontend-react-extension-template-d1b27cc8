@@ -81,34 +81,6 @@ npm run lint
 npm run preview
 ```
 
-## Project Structure
-
-```
-pixellatent-comfyui-frontend-react-extension-template/
-├── __init__.py                 # Python backend: registers Extension with ComfyUI
-├── ui/
-│   ├── src/
-│   │   ├── main.tsx           # Extension entry point, registers with ComfyUI
-│   │   ├── components/
-│   │   │   ├── CounterDialog.tsx    # Counter dialog component
-│   │   │   ├── CounterSidebar.tsx   # Sidebar component
-│   │   │   └── CounterBottomPanel.tsx # Bottom panel component
-│   │   ├── utils/
-│   │   │   ├── comfy.ts        # ComfyUI connection utilities
-│   │   │   └── counterDialog.ts # Dialog utility function
-│   │   ├── stubs/
-│   │   │   ├── app.ts          # Type stubs for ComfyApp
-│   │   │   └── api.ts          # Type stubs for ComfyApi
-│   │   └── App.css             # Component styles
-│   ├── package.json           # Dependencies and scripts
-│   ├── tsconfig.json          # TypeScript configuration
-│   ├── vite.config.ts         # Vite build configuration
-│   └── eslint.config.js       # ESLint configuration
-└── dist/                      # Build output (gitignored)
-    └── comfyui_frontend_react_extension_template_ext/
-        └── main.js            # Bundled extension file
-```
-
 ## How It Works
 
 ### Python Backend (`__init__.py`)
@@ -208,13 +180,13 @@ Ensure good color contrast (WCAG AA) for accessibility:
 
 ## Available Scripts
 
-| Command          | Description                                           |
-| ---------------- | ----------------------------------------------------- |
-| `npm run dev`    | Run Vite dev server with HMR                          |
-| `npm run build`  | Compile TypeScript + build with Vite for production  |
-| `npm run watch`  | Build in watch mode for continuous development         |
-| `npm run lint`   | Check code quality with ESLint                         |
-| `npm run preview`| Preview production build                               |
+| Command           | Description                                         |
+| ----------------- | --------------------------------------------------- |
+| `npm run dev`     | Run Vite dev server with HMR                        |
+| `npm run build`   | Compile TypeScript + build with Vite for production |
+| `npm run watch`   | Build in watch mode for continuous development      |
+| `npm run lint`    | Check code quality with ESLint                      |
+| `npm run preview` | Preview production build                            |
 
 ## Adding Dependencies
 

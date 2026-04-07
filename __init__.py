@@ -28,19 +28,6 @@ if os.path.exists(dist_path):
 
     project_name = os.path.basename(workspace_path)
 
-    try:
-        from comfy_config import config_parser
-
-        project_config = config_parser.extract_node_configuration(workspace_path)
-        project_name = project_config.project.name
-        print(
-            f"[ComfyUI Frontend React Extension Template] project name from pyproject.toml: {project_name}"
-        )
-    except Exception as e:
-        print(
-            f"[ComfyUI Frontend React Extension Template] Could not load project config, using '{project_name}': {e}"
-        )
-
     nodes.EXTENSION_WEB_DIRS[project_name] = os.path.join(workspace_path, "dist")
     print(
         f"[ComfyUI Frontend React Extension Template] Registered web directory for '{project_name}'"
