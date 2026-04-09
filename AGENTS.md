@@ -86,6 +86,20 @@
 import { comfy } from "./utils/comfy";
 comfy.registerExtension({
   name: "project.ExtensionName",
+  async beforeRegisterNodeDef(nodeType: any) {
+    // Hook into node creation
+    if (nodeType.comfyClass === "MyNode") {
+      const onNodeCreated = nodeType.prototype.onNodeCreated;
+      nodeType.prototype.onNodeCreated = function (...args: unknown[]) {
+        const r = onNodeCreated?.apply(this, args);
+        // Add widgets or modify node here
+        this.addWidget("button", "My Button", "Click", () => {
+          // Button click handler
+        });
+        return r;
+      };
+    }
+  },
   async setup() { /* init logic */ },
   bottomPanelTabs: [{ id, title, type, render }],
 });
@@ -132,7 +146,36 @@ export function openDialog() {
     document.body.appendChild(container);
     dialogRoot = ReactDOM.createRoot(container);
   }
-  dialogRoot.render(<React.StrictMode><Dialog visible={true} /></React.StrictMode>);
+
+  const handleClose = () => {
+    dialogRoot?.render(<React.StrictMode><Dialog visible={false} onClose={() => {}} /></React.StrictMode>);
+  };
+
+  dialogRoot.render(<React.StrictMode><Dialog visible={true} onClose={handleClose} /></React.StrictMode>);
+}
+
+// Enhanced dialog with multiple modes
+export function openCounterDialog(title?: string, message?: string, mode?: "counter" | "message") {
+  if (!dialogRoot) {
+    const container = document.createElement("div");
+    container.id = "counter-dialog-container";
+    document.body.appendChild(container);
+    dialogRoot = ReactDOM.createRoot(container);
+  }
+
+  const handleClose = () => {
+    dialogRoot?.render(
+      React.createElement(React.StrictMode, null,
+        React.createElement(CounterDialog, { visible: false, onClose: () => {}, mode })
+      )
+    );
+  };
+
+  dialogRoot.render(
+    React.createElement(React.StrictMode, null,
+      React.createElement(CounterDialog, { visible: true, onClose: handleClose, title, message, mode })
+    )
+  );
 }
 ```
 
@@ -151,3 +194,57 @@ const styles: Record<string, React.CSSProperties> = {
   },
 };
 ```
+
+### Creating Nodes with Widgets
+
+**Python Backend (`__init__.py`)**:
+```python
+class ButtonNode:
+    def __init__(self):
+        pass
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {},
+            "optional": {},
+            "hidden": {},
+        }
+
+    RETURN_TYPES = ()
+    RETURN_NAMES = ()
+    FUNCTION = "process"
+    CATEGORY = "ui"
+    OUTPUT_NODE = True
+
+    def process(self):
+        return {}
+
+NODE_CLASS_MAPPINGS["ButtonNode"] = ButtonNode
+```
+
+**Frontend Extension (`main.tsx`)**:
+```typescript
+async beforeRegisterNodeDef(nodeType: any) {
+  if (nodeType.comfyClass === "ButtonNode") {
+    const onNodeCreated = nodeType.prototype.onNodeCreated;
+    nodeType.prototype.onNodeCreated = function (...args: unknown[]) {
+      const r = onNodeCreated?.apply(this, args);
+
+      this.addWidget(
+        "button",
+        "Open Modal",
+        "Open",
+        () => {
+          import("./utils/counter-dialog.ts").then((module) => {
+            module.openCounterDialog();
+          });
+        }
+      );
+
+      return r;
+    };
+  }
+}
+```
+

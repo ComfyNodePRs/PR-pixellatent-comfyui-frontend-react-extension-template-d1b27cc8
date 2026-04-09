@@ -12,6 +12,34 @@ const App = await React.lazy(() => import("./App"));
 comfy.registerExtension({
   name: "template.ComfyUIFrontendReactExtension",
 
+  async beforeRegisterNodeDef(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    nodeType: any,
+  ) {
+    if (nodeType.comfyClass === "ButtonNode") {
+      const onNodeCreated = nodeType.prototype.onNodeCreated;
+      nodeType.prototype.onNodeCreated = function (...args: unknown[]) {
+        const r = onNodeCreated?.apply(this, args);
+
+        this.addWidget("button", "Open Modal", "Open", () => {
+          import("./utils/counter-dialog.ts").then(
+            (module: {
+              openCounterDialog: (
+                title?: string,
+                message?: string,
+                mode?: "counter" | "message",
+              ) => void;
+            }) => {
+              module.openCounterDialog();
+            },
+          );
+        });
+
+        return r;
+      };
+    }
+  },
+
   async setup() {
     comfy.extensionManager.toast.add({
       severity: "success",

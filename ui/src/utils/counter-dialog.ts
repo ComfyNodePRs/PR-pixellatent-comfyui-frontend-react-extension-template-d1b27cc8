@@ -4,7 +4,11 @@ import CounterDialog from "../components/CounterDialog";
 
 let dialogRoot: ReactDOM.Root | null = null;
 
-export function openCounterDialog() {
+export function openCounterDialog(
+  title?: string,
+  message?: string,
+  mode?: "counter" | "message",
+) {
   if (!dialogRoot) {
     const container = document.createElement("div");
     container.id = "counter-dialog-container";
@@ -20,6 +24,7 @@ export function openCounterDialog() {
         React.createElement(CounterDialog, {
           visible: false,
           onClose: () => {},
+          mode: mode || "counter",
         }),
       ),
     );
@@ -32,6 +37,9 @@ export function openCounterDialog() {
       React.createElement(CounterDialog, {
         visible: true,
         onClose: handleClose,
+        title,
+        message,
+        mode: mode || "counter",
       }),
     ),
   );

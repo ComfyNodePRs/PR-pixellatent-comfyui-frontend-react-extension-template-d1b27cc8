@@ -3,11 +3,17 @@ import { useState } from "react";
 interface CounterDialogProps {
   visible: boolean;
   onClose: () => void;
+  title?: string;
+  message?: string;
+  mode?: "counter" | "message";
 }
 
 export default function CounterDialog({
   visible,
   onClose,
+  title = "Counter Dialog",
+  message = "",
+  mode = "counter",
 }: CounterDialogProps) {
   const [count, setCount] = useState(0);
   const [hoverState, setHoverState] = useState({
@@ -24,7 +30,7 @@ export default function CounterDialog({
       <div className="p-dialog" style={styles.dialog}>
         <div className="p-dialog-header" style={styles.header}>
           <span className="p-dialog-title" style={styles.title}>
-            Counter Dialog
+            {title}
           </span>
           <button
             className="p-dialog-close"
@@ -40,57 +46,74 @@ export default function CounterDialog({
           </button>
         </div>
         <div className="p-dialog-content" style={styles.content}>
-          <div style={styles.counterContainer}>
-            <p style={styles.label}>Current Count:</p>
-            <div style={styles.counterValue}>{count}</div>
-            <div style={styles.buttonGroup}>
+          {mode === "counter" ? (
+            <div style={styles.counterContainer}>
+              <p style={styles.label}>Current Count:</p>
+              <div style={styles.counterValue}>{count}</div>
+              <div style={styles.buttonGroup}>
+                <button
+                  className="p-button p-button-secondary"
+                  style={{
+                    ...styles.button,
+                    ...styles.secondaryButton,
+                  }}
+                  onClick={() => setCount(count - 1)}
+                  onMouseEnter={() =>
+                    setHoverState({ ...hoverState, decrease: true })
+                  }
+                  onMouseLeave={() =>
+                    setHoverState({ ...hoverState, decrease: false })
+                  }
+                >
+                  Decrease
+                </button>
+                <button
+                  className="p-button p-button-primary"
+                  style={{
+                    ...styles.button,
+                    ...styles.primaryButton,
+                  }}
+                  onClick={() => setCount(count + 1)}
+                  onMouseEnter={() =>
+                    setHoverState({ ...hoverState, increase: true })
+                  }
+                  onMouseLeave={() =>
+                    setHoverState({ ...hoverState, increase: false })
+                  }
+                >
+                  Increase
+                </button>
+              </div>
               <button
-                className="p-button p-button-secondary"
+                className="p-button p-button-text"
                 style={{
-                  ...styles.button,
-                  ...styles.secondaryButton,
+                  ...styles.textButton,
                 }}
-                onClick={() => setCount(count - 1)}
+                onClick={() => setCount(0)}
                 onMouseEnter={() =>
-                  setHoverState({ ...hoverState, decrease: true })
+                  setHoverState({ ...hoverState, reset: true })
                 }
                 onMouseLeave={() =>
-                  setHoverState({ ...hoverState, decrease: false })
+                  setHoverState({ ...hoverState, reset: false })
                 }
               >
-                Decrease
-              </button>
-              <button
-                className="p-button p-button-primary"
-                style={{
-                  ...styles.button,
-                  ...styles.primaryButton,
-                }}
-                onClick={() => setCount(count + 1)}
-                onMouseEnter={() =>
-                  setHoverState({ ...hoverState, increase: true })
-                }
-                onMouseLeave={() =>
-                  setHoverState({ ...hoverState, increase: false })
-                }
-              >
-                Increase
+                Reset
               </button>
             </div>
-            <button
-              className="p-button p-button-text"
-              style={{
-                ...styles.textButton,
-              }}
-              onClick={() => setCount(0)}
-              onMouseEnter={() => setHoverState({ ...hoverState, reset: true })}
-              onMouseLeave={() =>
-                setHoverState({ ...hoverState, reset: false })
-              }
-            >
-              Reset
-            </button>
-          </div>
+          ) : (
+            <div style={styles.messageContainer}>
+              <p style={styles.message}>{message}</p>
+              <div style={styles.buttonContainer}>
+                <button
+                  className="p-button p-button-primary"
+                  style={styles.primaryButton}
+                  onClick={onClose}
+                >
+                  OK
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -217,5 +240,20 @@ const styles: Record<string, React.CSSProperties> = {
     padding: "0.5rem 1rem",
     borderRadius: "6px",
     transition: "all 0.2s",
+  },
+  messageContainer: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "1.5rem",
+  },
+  message: {
+    margin: 0,
+    fontSize: "1rem",
+    color: "var(--text-primary, var(--fg-color, #374151))",
+    lineHeight: "1.5",
+  },
+  buttonContainer: {
+    display: "flex",
+    justifyContent: "flex-end",
   },
 };

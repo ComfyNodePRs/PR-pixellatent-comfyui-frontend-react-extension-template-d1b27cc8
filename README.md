@@ -15,6 +15,8 @@ A modern template for creating ComfyUI extensions using React, TypeScript, and V
 - 🎛️ **Sidebar Tabs** API support
 - 📋 **Top Bar Menu** API support
 - 🎨 **Theme-aware** styling with ComfyUI CSS variables
+- 🔘 **Custom Nodes** with widgets (ButtonNode example included)
+- 💬 **Dual-mode Dialogs** (Counter + Message modes)
 
 ## Prerequisites
 
@@ -108,6 +110,8 @@ During development, Vite rewrites these imports to `http://127.0.0.1:8188/` to l
 
 ## Creating New Components
 
+### UI Components
+
 1. Create a new component in `ui/src/components/`:
 ```typescript
 // ui/src/components/MyComponent.tsx
@@ -160,6 +164,85 @@ menuCommands: [{
 }],
 ```
 
+### Custom Nodes with Widgets
+
+This template includes a ButtonNode example that demonstrates how to create nodes with custom widgets.
+
+#### Step 1: Define the Python Node (`__init__.py`)
+
+```python
+class ButtonNode:
+    def __init__(self):
+        pass
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {},
+            "optional": {},
+            "hidden": {},
+        }
+
+    RETURN_TYPES = ()
+    RETURN_NAMES = ()
+    FUNCTION = "process"
+    CATEGORY = "ui"
+    OUTPUT_NODE = True
+
+    def process(self):
+        return {}
+
+NODE_CLASS_MAPPINGS["ButtonNode"] = ButtonNode
+```
+
+#### Step 2: Add Frontend Widget (`main.tsx`)
+
+```typescript
+comfy.registerExtension({
+  name: "template.ComfyUIFrontendReactExtension",
+
+  async beforeRegisterNodeDef(nodeType: any) {
+    if (nodeType.comfyClass === "ButtonNode") {
+      const onNodeCreated = nodeType.prototype.onNodeCreated;
+      nodeType.prototype.onNodeCreated = function (...args: unknown[]) {
+        const r = onNodeCreated?.apply(this, args);
+
+        this.addWidget(
+          "button",
+          "Open Modal",
+          "Open",
+          () => {
+            import("./utils/counter-dialog.ts").then((module) => {
+              module.openCounterDialog();
+            });
+          }
+        );
+
+        return r;
+      };
+    }
+  },
+});
+```
+
+#### Step 3: Build and Use
+
+1. Build the extension: `npm run build`
+2. Restart ComfyUI
+3. Search for "ButtonNode" in the node picker
+4. Add the node to your workflow - it will have a button widget that opens the counter dialog
+
+#### Available Widget Types
+
+- `button` - Button with label and callback
+- `combo` - Dropdown selection
+- `number` / `int` - Number input
+- `toggle` - Boolean toggle
+- `string` - Text input
+- `color` - Color picker
+- And many more - see ComfyUI documentation
+```
+
 ## Styling Guidelines
 
 Use ComfyUI CSS variables for theme-aware styling:
@@ -177,6 +260,21 @@ Ensure good color contrast (WCAG AA) for accessibility:
 - Text on light backgrounds: Use dark colors (#111827, #374151)
 - Text on dark backgrounds: Use light colors (#ffffff, #f9fafb)
 - Interactive elements: Add hover states for visual feedback
+```
+
+## Enhanced Components
+
+### CounterDialog
+
+The CounterDialog component supports two modes:
+
+**Counter Mode (default)**: Interactive counter with increment/decrease buttons
+```typescript
+import { openCounterDialog } from "./utils/counter-dialog";
+
+// Open default counter dialog
+openCounterDialog();
+```
 
 ## Available Scripts
 

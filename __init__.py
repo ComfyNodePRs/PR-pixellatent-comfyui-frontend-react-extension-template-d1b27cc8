@@ -1,3 +1,4 @@
+import json
 import os
 
 from aiohttp import web
@@ -36,3 +37,29 @@ else:
     print(
         "[ComfyUI Frontend React Extension Template] WARNING: dist directory not found. Run 'npm run build' inside ui/."
     )
+
+
+# Define the custom node
+class ButtonNode:
+    def __init__(self):
+        pass
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {},
+            "optional": {},
+            "hidden": {},
+        }
+
+    RETURN_TYPES = ()
+    RETURN_NAMES = ()
+    FUNCTION = "process"
+    CATEGORY = "ui"
+    OUTPUT_NODE = True
+
+    def process(self):
+        return {}
+
+
+NODE_CLASS_MAPPINGS["ButtonNode"] = ButtonNode
